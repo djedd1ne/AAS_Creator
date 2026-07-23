@@ -3,15 +3,13 @@ main.py — FastAPI application factory for the aas-creator service.
 
 Run locally:
     make run          # uvicorn app.main:app --reload --port 8085
-
-The /api/health endpoint lives inline for now; it moves into the
-API router when routes.py lands (next commits).
 """
 from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .api.routes import router
 from .config import settings
 
 app = FastAPI(
@@ -32,13 +30,4 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-
-@app.get("/api/health")
-async def health():
-    """Liveness + config echo (no secrets). Used by Docker HEALTHCHECK."""
-    return {
-        "status": "ok",
-        "auth_enabled": settings.auth_enabled,
-        "admin_role": settings.admin_role,
-        "basyx_env_url": settings.basyx_env_url,
-    }
+app.include_router(router)
